@@ -1,6 +1,8 @@
 package org.example.expert.config;
 
 import java.io.IOException;
+import org.example.expert.domain.common.exception.ServerException;
+import io.jsonwebtoken.security.SecurityException;
 import java.util.List;
 
 import org.example.expert.domain.common.dto.AuthUser;
@@ -38,9 +40,9 @@ public class JwtFilter extends OncePerRequestFilter {
             return;
         }
 
-        String jwt = jwtUtil.substringToken(bearerJwt);
-
         try {
+            String jwt = jwtUtil.substringToken(bearerJwt);
+
             Claims claims = jwtUtil.extractClaims(jwt);
 
             Long userId = Long.parseLong(claims.getSubject());
@@ -65,6 +67,9 @@ public class JwtFilter extends OncePerRequestFilter {
         } catch (UnsupportedJwtException e) {
             log.error("Unsupported JWT token, 지원되지 않는 JWT 토큰 입니다.", e);
             response.sendError(HttpServletResponse.SC_BAD_REQUEST, "지원되지 않는 JWT 토큰입니다.");
+        } catch (ServerException e) {
+            log.error("Not Found Token, 토큰 형식이 잘못되었습니다.", e);
+            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "토큰 형식이 잘못되었습니다.");
         } catch (Exception e) {
             log.error("Internal server error", e);
             response.sendError(HttpServletResponse.SC_INTERNAL_SERVER_ERROR);
